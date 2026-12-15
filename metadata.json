@@ -1,0 +1,62 @@
+{
+    "project": "OpenShift Backup and Restore Framework",
+    "backup_id": "GENERATED_AT_RUNTIME",
+    "source": {
+        "hostname": "helper",
+        "cluster": "GENERATED_AT_RUNTIME",
+        "openshift_version": "GENERATED_AT_RUNTIME"
+    },
+    "destination": {
+        "hostname": "Desk-20",
+        "ip": "192.168.1.204",
+        "username": "bandaru",
+        "directory": "/home/bandaru/backup/OpenShift/"
+    },
+    "execution": {
+        "mode": "automated",
+        "component": "all",
+        "start_time": "GENERATED_AT_RUNTIME",
+        "end_time": "GENERATED_AT_RUNTIME",
+        "status": "PARTIAL_SUCCESS"
+    },
+    "components": {
+        "management": "REQUIRES_CONFIGURATION",
+        "portal": "REQUIRES_CONFIGURATION",
+        "analytics": "REQUIRES_CONFIGURATION",
+        "gateway": "REQUIRES_CONFIGURATION",
+        "shared": "PENDING"
+    },
+    "backup_categories": {
+        "cluster_resources": "PENDING",
+        "namespaced_resources": "PENDING",
+        "application_data": "REQUIRES_CONFIGURATION",
+        "persistent_storage": "REQUIRES_CONFIGURATION",
+        "odf": "REQUIRES_CONFIGURATION",
+        "object_storage": "REQUIRES_CONFIGURATION",
+        "etcd": "REQUIRES_CONFIGURATION",
+        "certificates": "REQUIRES_CONFIGURATION",
+        "infrastructure": "REQUIRES_CONFIGURATION"
+    },
+    "archive": {
+        "filename": "GENERATED_AT_RUNTIME",
+        "size_bytes": 0,
+        "format": "tar.gz",
+        "sha256": "GENERATED_AT_RUNTIME",
+        "validation": "PENDING"
+    },
+    "transfer": {
+        "method": "SCP",
+        "status": "PENDING",
+        "remote_checksum": "PENDING"
+    },
+    "validation": {
+        "archive_validation": false,
+        "checksum_validation": false,
+        "application_validation": false,
+        "restore_tested": false
+    },
+    "resource_count": 0,
+    "warnings": 0,
+    "errors": 0
+}
+

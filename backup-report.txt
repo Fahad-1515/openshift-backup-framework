@@ -1,0 +1,137 @@
+========================================================
+             OPENSHIFT BACKUP EXECUTION REPORT
+========================================================
+
+PROJECT:
+OpenShift Backup and Restore Framework
+
+SOURCE SERVER:
+helper
+
+DESTINATION SERVER:
+Desk-20
+
+DESTINATION IP:
+192.168.1.204
+
+DESTINATION DIRECTORY:
+/home/bandaru/backup/OpenShift/
+
+--------------------------------------------------------
+BACKUP IDENTIFICATION
+--------------------------------------------------------
+
+Backup ID          : GENERATED_AT_RUNTIME
+
+Backup Component   : all
+
+Execution Mode     : automated
+
+Start Time         : GENERATED_AT_RUNTIME
+
+End Time           : GENERATED_AT_RUNTIME
+
+OpenShift Cluster  : GENERATED_AT_RUNTIME
+
+OpenShift Version  : GENERATED_AT_RUNTIME
+
+--------------------------------------------------------
+OPENSHIFT RESOURCE COLLECTION
+--------------------------------------------------------
+
+Cluster Information       : PENDING
+
+Cluster Resources         : PENDING
+
+Namespaces                : PENDING
+
+CRDs                      : PENDING
+
+RBAC Configuration        : PENDING
+
+Network Configuration     : PENDING
+
+Storage Configuration     : PENDING
+
+Operator Configuration   : PENDING
+
+API Connect Inventory     : PENDING
+
+--------------------------------------------------------
+IBM API CONNECT
+--------------------------------------------------------
+
+Management                : REQUIRES_CONFIGURATION
+
+Portal                    : REQUIRES_CONFIGURATION
+
+Analytics                 : REQUIRES_CONFIGURATION
+
+Gateway                   : REQUIRES_CONFIGURATION
+
+--------------------------------------------------------
+ADDITIONAL RECOVERY
+--------------------------------------------------------
+
+Persistent Application Data : REQUIRES_CONFIGURATION
+
+ODF Backup                  : REQUIRES_CONFIGURATION
+
+Object Storage              : REQUIRES_CONFIGURATION
+
+etcd Backup                 : REQUIRES_CONFIGURATION
+
+Certificates                : REQUIRES_CONFIGURATION
+
+Infrastructure Dependencies : REQUIRES_CONFIGURATION
+
+--------------------------------------------------------
+ARCHIVE
+--------------------------------------------------------
+
+Archive Name          : GENERATED_AT_RUNTIME
+
+Archive Format        : TAR.GZ
+
+Archive Size          : GENERATED_AT_RUNTIME
+
+Archive Validation    : PENDING
+
+SHA256                : GENERATED_AT_RUNTIME
+
+--------------------------------------------------------
+REMOTE TRANSFER
+--------------------------------------------------------
+
+SSH Authentication   : PENDING
+
+SCP Transfer          : PENDING
+
+Remote Checksum       : PENDING
+
+Publication           : PENDING
+
+--------------------------------------------------------
+FINAL RESULT
+--------------------------------------------------------
+
+Backup Status         : PENDING
+
+Warnings              : GENERATED_AT_RUNTIME
+
+Errors                : GENERATED_AT_RUNTIME
+
+Restore Tested        : FALSE
+
+========================================================
+IMPORTANT
+
+Archive integrity does not establish application
+recoverability.
+
+Application-native backup, persistent data protection,
+storage recovery and restoration must be validated
+separately.
+
+========================================================
+

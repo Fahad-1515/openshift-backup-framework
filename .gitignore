@@ -1,0 +1,30 @@
+# SSH private keys
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# OpenShift credentials
+kubeconfig
+auth/
+.kube/
+
+# Backup archives
+*.tar.gz
+*.gz
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.swp
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment files
+.env
+.env.*
