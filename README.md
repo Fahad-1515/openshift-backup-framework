@@ -125,10 +125,10 @@ REMOTE_BASE="/home/bandaru/backup/OpenShift"
 
 SSH_KEY="/root/.ssh/backup_ed25519"
 
-MANAGEMENT_NAMESPACE="praveen-cp4i"
-PORTAL_NAMESPACE="praveen-cp4i"
-ANALYTICS_NAMESPACE="praveen-cp4i"
-GATEWAY_NAMESPACE="praveen-cp4i"
+MANAGEMENT_NAMESPACE="fahad-cp4i"
+PORTAL_NAMESPACE="fahad-cp4i"
+ANALYTICS_NAMESPACE="fahad-cp4i"
+GATEWAY_NAMESPACE="fahad-cp4i"
 ```
 
 **Required streaming settings:**
