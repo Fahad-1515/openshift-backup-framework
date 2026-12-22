@@ -1,108 +1,120 @@
-OpenShift Backup and Restore Framework
-1. Project Overview
+# OpenShift Backup & Restore Framework
 
-A centralized OpenShift backup framework that collects cluster and namespace resources and streams backup archives directly to a remote backup server.
+A centralized backup framework for OpenShift that collects cluster and namespace resources, packages them into compressed archives, and streams backups directly to a remote server over SSH.
 
-Key features:
+Designed for reliable backup execution, integrity verification, and disaster recovery preparation.
 
-Direct SSH streaming (no local archive storage).
-Cluster-wide and namespace resource collection.
-Timestamp-based backup identification.
-TAR.GZ archive generation.
-SHA256 checksum verification.
-Remote staging and atomic publication.
-Manual and Cron-based execution.
-Execution logs, metadata and backup reports.
-2. Infrastructure
-Property	Server 1	Server 2
-Hostname	helper	Desk-20
-IP	Source server	192.168.1.204
-User	root	bandaru
-Purpose	Backup execution	Backup storage
+## 🚀 Key Features
 
-Remote backup directory:
+- **Direct SSH Streaming** – Transfers backups without storing archives locally.
+- **Cluster & Namespace Backup** – Collects cluster-wide and application-specific resources.
+- **Automated Execution** – Supports manual and scheduled Cron-based backups.
+- **Integrity Verification** – Validates TAR.GZ archives and SHA256 checksums.
+- **Atomic Publication** – Uses remote staging before publishing completed backups.
+- **Backup Metadata** – Generates execution reports and metadata.
+- **Concurrency Protection** – Uses `flock` to prevent overlapping executions.
 
-text
+## 🏗️ Architecture
+
+| Server | Hostname | IP Address | Role |
+|---|---|---|---|
+| Server 1 | helper | Source server | Backup execution |
+| Server 2 | Desk-20 | 192.168.1.204 | Backup storage |
+
+**Backup destination:**
+```text
 /home/bandaru/backup/OpenShift/
+```
 
-Architecture
-text
-SERVER 1: helper
-       |
-       v
-openshift-backup.sh
-       |
-       v
+### Backup Workflow
+
+```text
 OpenShift Cluster
        |
        v
 Resource Collection
        |
        v
-TAR.GZ Streaming
+TAR.GZ Generation
        |
        v
-SSH Direct Transfer
+Direct SSH Streaming
        |
        v
-SHA256 Verification
+Remote Staging
        |
        v
-SERVER 2: Desk-20
+Archive & SHA256 Verification
        |
        v
-/home/bandaru/backup/OpenShift/
+Atomic Publication
        |
-       +-- BACKUP_ID_1/
-       +-- BACKUP_ID_2/
-       +-- BACKUP_ID_3/
+       v
+Remote Backup Storage
+```
 
-3. Project Files
-File	Description
-openshift-backup.sh	Main backup execution script
-openshift-backup.conf	Backup configuration
-README.md	Installation and usage guide
-RESTORE.md	Disaster recovery instructions
-TROUBLESHOOTING.md	Troubleshooting guide
-backup-report.txt	Generated execution report
-metadata.json	Generated backup metadata
-4. Installation
+## 📁 Project Structure
 
-All backup execution components are installed on Server 1 (helper).
+| File | Description |
+|---|---|
+| `openshift-backup.sh` | Main backup execution script |
+| `openshift-backup.conf` | Backup configuration |
+| `README.md` | Installation and usage guide |
+| `RESTORE.md` | Disaster recovery instructions |
+| `TROUBLESHOOTING.md` | Troubleshooting guide |
 
-Step 1: Create directories
-bash
+Each successful backup generates:
+
+- `<BACKUP_ID>.tar.gz` – Backup archive
+- `<BACKUP_ID>.tar.gz.sha256` – SHA256 checksum
+- `metadata.json` – Backup metadata
+- `backup-report.txt` – Execution report
+
+## ⚙️ Installation
+
+All backup components are installed on **Server 1 (helper)**.
+
+### 1. Create Directories
+
+```bash
 sudo mkdir -p /etc/openshift-backup
 sudo mkdir -p /opt/openshift-backup
 sudo mkdir -p /var/log/openshift-backup
 sudo mkdir -p /var/lock
+```
 
-Step 2: Install the script
-bash
+### 2. Install Backup Script
+
+```bash
 sudo install -m 700 openshift-backup.sh \
 /usr/local/bin/openshift-backup.sh
+```
 
-Step 3: Install configuration
-bash
+### 3. Install Configuration
+
+```bash
 sudo install -m 600 openshift-backup.conf \
 /etc/openshift-backup/openshift-backup.conf
+```
 
-Step 4: Install documentation
-bash
+### 4. Install Documentation
+
+```bash
 sudo install -m 644 README.md RESTORE.md TROUBLESHOOTING.md \
 /opt/openshift-backup/
+```
 
-5. Configuration
+## 🔧 Configuration
 
-Edit:
+Edit the configuration file:
 
-bash
+```bash
 sudo vi /etc/openshift-backup/openshift-backup.conf
-
+```
 
 Verify the following settings:
 
-bash
+```bash
 SOURCE_HOST="helper"
 
 KUBECONFIG="/root/ocp01/ocp4-helpernode/ocp/auth/kubeconfig"
@@ -117,229 +129,240 @@ MANAGEMENT_NAMESPACE="praveen-cp4i"
 PORTAL_NAMESPACE="praveen-cp4i"
 ANALYTICS_NAMESPACE="praveen-cp4i"
 GATEWAY_NAMESPACE="praveen-cp4i"
+```
 
+**Required streaming settings:**
 
-The direct remote streaming configuration must remain enabled:
-
-bash
+```bash
 DIRECT_REMOTE_STORAGE="true"
 STREAMING_ENABLED="true"
 REMOTE_STAGING_ENABLED="true"
 REMOTE_CHECKSUM_VERIFY="true"
 REMOTE_ARCHIVE_ENABLED="true"
+```
 
-Verify configuration
-bash
+Validate configuration and OpenShift connectivity:
+
+```bash
 sudo bash -n /etc/openshift-backup/openshift-backup.conf
 
 oc whoami
-
 oc get nodes
+```
 
-6. SSH Connectivity
+## 🔐 SSH Connectivity
 
-On Server 2, ensure the destination exists:
+On **Server 2 (Desk-20)**:
 
-bash
+```bash
 mkdir -p /home/bandaru/backup/OpenShift
-
 chmod 700 /home/bandaru/backup/OpenShift
+```
 
+On **Server 1 (helper)**, verify SSH connectivity:
 
-On Server 1, test SSH connectivity:
-
-bash
+```bash
 ssh -i /root/.ssh/backup_ed25519 \
 bandaru@192.168.1.204 \
 'hostname && df -h /home/bandaru/backup'
-
+```
 
 Expected hostname:
 
-text
+```text
 Desk-20
+```
 
+SSH key authentication and host-key verification must work before starting backups.
 
-SSH key authentication and host-key verification must work before executing backups.
+## 💾 Backup Execution
 
-7. Manual Backup Execution
+Execute all backup commands on **Server 1 (helper)**.
 
-Execute backups directly on Server 1.
+### Complete Cluster Backup
 
-Complete cluster backup
-bash
+```bash
 /usr/local/bin/openshift-backup.sh all manual
+```
 
-Individual components
-bash
+### Individual Component Backups
+
+```bash
 /usr/local/bin/openshift-backup.sh management manual
-
 /usr/local/bin/openshift-backup.sh portal manual
-
 /usr/local/bin/openshift-backup.sh analytics manual
-
 /usr/local/bin/openshift-backup.sh gateway manual
-
 /usr/local/bin/openshift-backup.sh shared manual
+```
 
-Execution workflow
+### Execution Workflow
 
 The script automatically:
 
-Validates configuration and dependencies.
-Verifies OpenShift authentication.
-Checks Server 2 connectivity.
-Creates a unique Backup ID.
-Creates a remote staging directory.
-Collects cluster resources.
-Collects namespace resources.
-Collects API Connect inventory.
-Streams the TAR.GZ archive directly to Server 2.
-Generates metadata and execution reports.
-Validates archive integrity.
-Generates and verifies SHA256.
-Publishes the completed backup directory.
+1. Validates configuration and dependencies.
+2. Verifies OpenShift authentication.
+3. Checks remote SSH connectivity.
+4. Generates a unique Backup ID.
+5. Creates a remote staging directory.
+6. Collects cluster and namespace resources.
+7. Collects API Connect inventory.
+8. Streams the TAR.GZ archive directly to Server 2.
+9. Generates metadata and execution reports.
+10. Verifies archive integrity and SHA256 checksum.
+11. Publishes the completed backup.
 
-No local backup archive or payload is stored on Server 1.
+**Important:** Backup archives and payloads are not stored locally on Server 1.
 
-8. Automated Backup Using Cron
+## ⏰ Automated Backups (Cron)
 
-After successfully testing manual execution, configure daily automation.
+After successfully validating manual backups, configure daily automation.
 
-Step 1: Open root Cron
-bash
+### 1. Edit Root Cron
+
+```bash
 sudo crontab -e
+```
 
-Step 2: Configure daily backup at 1:00 AM
-cron
+### 2. Schedule Daily Backup at 1:00 AM
+
+```cron
 0 1 * * * /usr/local/bin/openshift-backup.sh all automated
+```
 
-Step 3: Verify Cron configuration
-bash
+### 3. Verify Cron
+
+```bash
 sudo crontab -l
-
 sudo systemctl status crond
+```
 
-Step 4: Monitor automated execution
-bash
+### 4. Monitor Execution Logs
+
+```bash
 ls -lah /var/log/openshift-backup/all/
+```
 
+Manual and automated executions use the same backup workflow.
 
-The script uses flock to prevent overlapping backup executions.
-
-Note: Cron automation executes the same backup workflow as manual execution. It does not require a separate backup script.
-
-9. Backup Destination Structure
+## 📦 Backup Storage Structure
 
 All completed backups are stored on Server 2.
 
-text
+```text
 /home/bandaru/backup/OpenShift/
-|
-+-- 20261215_103731/
-|   |
-|   +-- 20261215_103731.tar.gz
-|   +-- 20261215_103731.tar.gz.sha256
-|   +-- metadata.json
-|   +-- backup-report.txt
-|
-+-- NEXT_BACKUP_ID/
-    |
-    +-- NEXT_BACKUP_ID.tar.gz
-    +-- NEXT_BACKUP_ID.tar.gz.sha256
-    +-- metadata.json
-    +-- backup-report.txt
-
+│
+├── 20261215_103731/
+│   ├── 20261215_103731.tar.gz
+│   ├── 20261215_103731.tar.gz.sha256
+│   ├── metadata.json
+│   └── backup-report.txt
+│
+└── NEXT_BACKUP_ID/
+    ├── NEXT_BACKUP_ID.tar.gz
+    ├── NEXT_BACKUP_ID.tar.gz.sha256
+    ├── metadata.json
+    └── backup-report.txt
+```
 
 Each execution generates a unique timestamp-based Backup ID.
 
-10. Backup Verification
+## ✅ Backup Verification
 
-On Server 2:
+Run the following commands on Server 2.
 
-bash
+### 1. Navigate to Backup Directory
+
+```bash
 cd /home/bandaru/backup/OpenShift/<BACKUP_ID>
+```
 
+### 2. List Backup Files
 
-List backup files:
-
-bash
+```bash
 ls -lh
+```
 
+### 3. Verify Archive Integrity
 
-Verify archive integrity:
-
-bash
+```bash
 tar -tzf <BACKUP_ID>.tar.gz >/dev/null
+```
 
+### 4. Verify SHA256 Checksum
 
-Verify SHA256:
-
-bash
+```bash
 sha256sum -c <BACKUP_ID>.tar.gz.sha256
+```
 
+### 5. Inspect Backup Metadata and Report
 
-Inspect metadata:
-
-bash
+```bash
 cat metadata.json
-
-
-Inspect execution report:
-
-bash
 cat backup-report.txt
+```
 
-11. Execution Status
-Exit Code	Status	Description
-0	SUCCESS	Backup completed without reported warnings
-1	FAILED	Critical execution failure
-2	PARTIAL_SUCCESS	Backup completed with warnings or incomplete application integration
+## 📊 Execution Status
 
-A PARTIAL_SUCCESS backup must be reviewed before considering it suitable for recovery.
+| Exit Code | Status | Description |
+|---|---|---|
+| `0` | SUCCESS | Backup completed without reported warnings |
+| `1` | FAILED | Critical execution failure |
+| `2` | PARTIAL_SUCCESS | Backup completed with warnings or incomplete application integration |
 
-12. Important Backup Limitations
+**Note:** Review all `PARTIAL_SUCCESS` backups before considering them suitable for recovery.
+
+## ⚠️ Backup Limitations
 
 The current framework primarily protects OpenShift configuration and Kubernetes resource definitions.
 
 The following require separate implementation and validation:
 
-IBM API Connect native backups.
-Management, Portal and Analytics application data.
-Gateway recovery.
-Persistent application data.
-ODF and object storage.
-etcd and control-plane recovery.
-Certificates and encryption keys.
+- IBM API Connect native backups.
+- Management, Portal and Analytics application data.
+- Gateway recovery.
+- Persistent application data.
+- ODF and object storage.
+- etcd and control-plane recovery.
+- Certificates and encryption keys.
 
-Kubernetes YAML exports do not replace application-native backups or persistent storage protection.
+**Important:** Kubernetes YAML exports alone do not guarantee complete application recovery.
 
-Automatic retention deletion is currently disabled.
+Automatic backup retention and deletion are currently disabled.
 
-13. Disaster Recovery
+## 🔄 Disaster Recovery
 
-Refer to:
+Refer to the following documentation for recovery procedures:
 
-text
-/opt/openshift-backup/RESTORE.md
+| Document | Purpose |
+|---|---|
+| `RESTORE.md` | Backup restoration and disaster recovery |
+| `TROUBLESHOOTING.md` | Common issues and troubleshooting |
 
+Always verify archive integrity and application recovery requirements before performing restoration.
 
-For operational issues, refer to:
+## 📋 Operational Checklist
 
-text
-/opt/openshift-backup/TROUBLESHOOTING.md
+| Activity | Frequency |
+|---|---|
+| Manual backup validation | Before enabling automation |
+| Automated backup execution | Daily at 1:00 AM |
+| Archive integrity verification | After backup execution |
+| Remote storage monitoring | Regularly |
+| Backup report inspection | After execution |
+| Application backup validation | As per recovery policy |
+| Disaster recovery testing | Periodically |
 
+---
 
-Always verify archive checksums and application recovery requirements before restoration.
+## 🎯 Important
 
-14. Operational Checklist
-Activity	Frequency
-Manual backup validation	Before enabling automation
-Automated backup execution	Daily at 1:00 AM
-Backup archive verification	After backup execution
-Remote storage monitoring	Regularly
-Backup report inspection	After execution
-Application backup validation	As per application recovery policy
-Disaster recovery testing	Periodically
+A successfully generated and transferred backup archive does not guarantee complete application recoverability.
 
-Final Principle: A successfully generated and transferred archive does not guarantee complete application recoverability. A reliable disaster recovery solution requires application-native backups, persistent data protection and tested restoration procedures.
+A reliable disaster recovery strategy requires:
+
+- Application-native backups.
+- Persistent data protection.
+- Verified backup integrity.
+- Regularly tested restoration procedures.
+
+**Backup successfully. Verify regularly. Restore confidently.**
