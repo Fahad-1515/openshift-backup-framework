@@ -23,7 +23,7 @@ Designed for reliable backup execution, integrity verification, and disaster rec
 
 **Backup destination:**
 ```text
-/home/bandaru/backup/OpenShift/
+/home/ubuntu/backup/OpenShift/
 ```
 
 ### Backup Workflow
@@ -120,8 +120,8 @@ SOURCE_HOST="helper"
 KUBECONFIG="/root/ocp01/ocp4-helpernode/ocp/auth/kubeconfig"
 
 REMOTE_HOST="192.168.1.204"
-REMOTE_USER="bandaru"
-REMOTE_BASE="/home/bandaru/backup/OpenShift"
+REMOTE_USER="ubuntu"
+REMOTE_BASE="/home/ubuntu/backup/OpenShift"
 
 SSH_KEY="/root/.ssh/backup_ed25519"
 
@@ -155,16 +155,16 @@ oc get nodes
 On **Server 2 (Desk-20)**:
 
 ```bash
-mkdir -p /home/bandaru/backup/OpenShift
-chmod 700 /home/bandaru/backup/OpenShift
+mkdir -p /home/ubuntu/backup/OpenShift
+chmod 700 /home/ubuntu/backup/OpenShift
 ```
 
 On **Server 1 (helper)**, verify SSH connectivity:
 
 ```bash
 ssh -i /root/.ssh/backup_ed25519 \
-bandaru@192.168.1.204 \
-'hostname && df -h /home/bandaru/backup'
+ubuntu@192.168.1.204 \
+'hostname && df -h /home/ubuntu/backup'
 ```
 
 Expected hostname:
@@ -249,7 +249,7 @@ Manual and automated executions use the same backup workflow.
 All completed backups are stored on Server 2.
 
 ```text
-/home/bandaru/backup/OpenShift/
+/home/ubuntu/backup/OpenShift/
 │
 ├── 20261215_103731/
 │   ├── 20261215_103731.tar.gz
@@ -273,7 +273,7 @@ Run the following commands on Server 2.
 ### 1. Navigate to Backup Directory
 
 ```bash
-cd /home/bandaru/backup/OpenShift/<BACKUP_ID>
+cd /home/ubuntu/backup/OpenShift/<BACKUP_ID>
 ```
 
 ### 2. List Backup Files
